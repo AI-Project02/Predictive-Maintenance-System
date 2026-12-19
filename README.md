@@ -214,6 +214,16 @@ By comparing different machine learning models, we selected Random Forest as the
 
 This project helped us understand data preprocessing, model training, model evaluation, feature importance, and machine failure prediction.
 
+## Project Results and Visualizations
+
+## Confusion Matrix
+
+![Confusion Matrix](confusion_matrix.png)
+
+## Feature Importance
+
+![Feature Importance](feature_importance.png)
+
 ## Authors
 
 * Sabarna S
