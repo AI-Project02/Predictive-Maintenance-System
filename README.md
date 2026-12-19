@@ -216,9 +216,9 @@ This project helped us understand data preprocessing, model training, model eval
 
 ## Authors
 
-Sabarna S
-Sania Fathima
-Shraddha R
+* Sabarna S
+* Sania Fathima
+* Shraddha R
 
 Developed as a Machine Learning Capstone Project.
 
