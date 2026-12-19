@@ -40,7 +40,7 @@ The following tools and libraries were used to develop this project:
 - **Scikit-learn:** Used for preprocessing, model training, and evaluation.
 - **Joblib:** Used to save and load the trained model.
 
-Dataset Details
+## Dataset Details
 
 This project uses the **AI4I 2020 Predictive Maintenance** dataset available through the UCI Machine Learning Repository.
 
@@ -64,4 +64,24 @@ For training the machine learning model, six features were used:
 Columns that corresponded to failure (TWF, HDF, PWF, OSF, and RNF) have been excluded from the list of features as they will create information leakage from the target variable.
 
 **Reference:** [UCI Machine Learning Repository - AI4I 2020](https://archive.ics.uci.edu/dataset/601/ai4i+2020)
+
+## Machine Learning Models
+
+The following three machine learning models have been used for training in this project.
+
+1. **Dummy Classifier**: The baseline model for understanding the prediction performance of a simple prediction technique.
+2. **Logistic Regression**: For predicting machine failure using the selected features.
+3. **Random Forest**: For improving the prediction performance using multiple decision trees.
+
+### Final Model Selection
+
+As a result of model comparison, the Random Forest model has been chosen as the final model due to its better performance in terms of the Average Precision score out of all three models.
+
+| Model                  | Average Precision |
+|------------------------|---:|
+| Dummy Classifier       | 0.034 |
+| Logistic Regression    | 0.382 |
+| Random Forest         | 0.772 |
+
+
 
