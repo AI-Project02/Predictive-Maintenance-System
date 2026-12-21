@@ -1,5 +1,5 @@
 
-# Model Card – Predictive Maintenance System
+# Predictive Maintenance System
 
 ## 1. Model Overview
 
