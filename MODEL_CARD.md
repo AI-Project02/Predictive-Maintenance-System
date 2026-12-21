@@ -1,131 +1,116 @@
-**Predictive Maintenance**
 
-**Overview**
+# Model Card – Predictive Maintenance System
 
-**Project: Predictive Maintenance**
+## 1. Model Overview
 
-**Model:** Random Forest
+**Project Name:** Predictive Maintenance System
 
-**Application:** Predict machine failures
+**Model Type:** Random Forest Classifier
 
-**Library:** scikit-learn
+**Task:** Machine Failure Prediction
 
-This model analyses information provided by machine sensors to identify the probability that a machine will fail – and warn users of machines requiring maintenance.
+**Framework:** Scikit-learn
 
-**Usage**
+This model predicts the possibility of machine failure using machine sensor measurements. It helps identify machines that may require maintenance.
 
-This model can be used to:
+## 2. Intended Use
 
-*Identify machines at risk of failing.
+The model is designed for:
+- Predicting potential machine failures.
+- Supporting preventive maintenance decisions.
+- Demonstrating Machine Learning applications in industrial maintenance.
 
-*Support decisions relating to carrying out maintenance on machines.
+The predictions are intended as decision-support estimates, not guaranteed failure diagnoses.
 
-*As an example of employing Machine Learning to analyse machines and assist with maintenance.
+## 3. Dataset Information
 
-**Note:** that model outputs should be regarded as indicative of machines at risk of failing – they are not definitive.
+**Dataset:** AI4I 2020 Predictive Maintenance Dataset
 
-**DataSet**
+**Total Records:** 10,000
 
-AI4I 2020 Predictive Maintenance
+**Normal Records:** 9,661
 
-There are a total of 10,000 records – comprising 9,661 ‘normal’ records and 339 ‘failure’ records.
+**Failure Records:** 339
 
-Information relating to both normal and failed machines is provided.
+The dataset contains machine operating conditions and failure information.
 
-**Inputs**
+## 4. Input Features
 
-Six variables are used as inputs to the model:
+The model uses six input features:
 
-*Machine Type
+1. Machine Type
+2. Air Temperature
+3. Process Temperature
+4. Rotational Speed
+5. Torque
+6. Tool Wear
 
-*Air Temp
+Failure-mode columns were excluded to avoid target leakage.
 
-*Process Temp
+## 5. Model Development
 
-*RPM
+The following models were evaluated:
 
-*Torque
+- Dummy Classifier
+- Logistic Regression
+- Random Forest Classifier
 
-*Tool Wear
+Random Forest was selected as the final model based on its Average Precision score.
 
-Columns relating to failure were excluded to avoid ‘leaking’ information regarding the target variable.
-
-**Models**
-
-Three models were analysed:
-
-*Dummy Classifier
-
-*Logistic Regression
-
-*Random Forest
-
-Random Forest was identified as providing the most favourable Average Precision.
-
-**Model:** Random Forest
+**Selected Model:** Random Forest
 
 **Average Precision:** 0.772
 
-**Cut-off:** 0.20
+**Decision Threshold:** 0.20
 
-**Model Evaluation**
+## 6. Model Performance
 
-*Accuracy 97.20%
+| Metric | Result |
+|---|---:|
+| Accuracy | 97.20% |
+| Precision | 56.38% |
+| Recall | 77.94% |
+| F1 Score | 65.43% |
 
-*Precision 56.38%
+### Confusion Matrix
 
-*Recall 77.94%
+| | Predicted Normal | Predicted Failure |
+|---|---:|---:|
+| Actual Normal | 1891 | 41 |
+| Actual Failure | 15 | 53 |
 
-*F1 65.43%
+## 7. Feature Importance
 
-**Confusion Matrix**
+The most important features identified by the model are:
 
-Predicted Normal Predicted Failure
+| Feature | Importance |
+|---|---:|
+| Rotational Speed | 0.3099 |
+| Torque | 0.2928 |
+| Tool Wear | 0.2004 |
+| Air Temperature | 0.1037 |
+| Process Temperature | 0.0732 |
 
-*Actual Normal 1891 41
+Machine Type has comparatively low importance.
 
-*Actual Failure 15 53
+## 8. Limitations
 
-**Feature Importance**
+- The model was trained using a benchmark dataset.
+- Real-time industrial sensor integration is not implemented.
+- Predictions may contain false positives and false negatives.
+- The model should not be treated as a guaranteed failure detection system.
+- Performance on real industrial machines may differ from benchmark results.
 
-The most important variables recognised by the model are:
+## 9. Future Improvements
 
-*Rotational Speed 0.3099
+- Integration with real-time IoT sensors.
+- Continuous model monitoring.
+- More industrial training data.
+- Improved failure prediction techniques.
+- Automated maintenance alerts.
 
-*Torque 0.2928
+## 10. Conclusion
 
-*Tool Wear 0.2004
+The Predictive Maintenance System demonstrates how Machine Learning can be used to estimate machine failure risk using operating-condition data.
 
-*Air Temperature 0.1037
-
-*Process Temperature 0.0732
-
-*Machine type is less important.
-
-**Limitations**
-
-*A test data-set was used to build this model.
-
-*No link has been established with actual machine sensors.
-
-*Both false positive and false negative model predictions will occur.
-
-*This model should not be treated as a perfect tool to recognise when machines are going to fail.
-
-*Furthermore, performance on actual machines within industry may differ from that shown using the test data-set.
-
-**Enhancements**
-
-*Connect to real-time sensors.
-
-*Monitor model performance.
-
-*Acquire additional industrial data.
-
-*Develop enhanced methods to recognise when machines are likely to fail.
-
-*Provide automatic notifications regarding required maintenance.
-
-*This work demonstrates how Machine Learning can be used to recognise the probability that machines will fail – based on their operating information.
-
-*A Random Forest model has been created (achieving an Average Precision of 0.772) which could be further developed to create a useful Predictive Maintenance solution for industry.
+The Random Forest model achieved an Average Precision score of 0.772 and provides a foundation for a future industrial predictive maintenance application.
