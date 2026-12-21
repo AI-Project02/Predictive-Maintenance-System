@@ -1,6 +1,6 @@
-**# Predictive Maintenance**
+**Predictive Maintenance**
 
-**## Overview**
+**Overview**
 
 **Project: Predictive Maintenance**
 
@@ -12,7 +12,7 @@
 
 This model analyses information provided by machine sensors to identify the probability that a machine will fail – and warn users of machines requiring maintenance.
 
-**## Usage**
+**Usage**
 
 This model can be used to:
 
@@ -32,7 +32,7 @@ There are a total of 10,000 records – comprising 9,661 ‘normal’ records an
 
 Information relating to both normal and failed machines is provided.
 
-**## Inputs**
+**Inputs**
 
 Six variables are used as inputs to the model:
 
@@ -50,7 +50,7 @@ Six variables are used as inputs to the model:
 
 Columns relating to failure were excluded to avoid ‘leaking’ information regarding the target variable.
 
-**## Models**
+**Models**
 
 Three models were analysed:
 
@@ -68,7 +68,7 @@ Random Forest was identified as providing the most favourable Average Precision.
 
 **Cut-off:** 0.20
 
-**## Model Evaluation**
+**Model Evaluation**
 
 *Accuracy 97.20%
 
@@ -78,7 +78,7 @@ Random Forest was identified as providing the most favourable Average Precision.
 
 *F1 65.43%
 
-**## Confusion Matrix**
+**Confusion Matrix**
 
 Predicted Normal Predicted Failure
 
@@ -86,7 +86,7 @@ Predicted Normal Predicted Failure
 
 *Actual Failure 15 53
 
-**## Feature Importance**
+**Feature Importance**
 
 The most important variables recognised by the model are:
 
@@ -102,7 +102,7 @@ The most important variables recognised by the model are:
 
 *Machine type is less important.
 
-**## Limitations**
+**Limitations**
 
 *A test data-set was used to build this model.
 
@@ -114,7 +114,7 @@ The most important variables recognised by the model are:
 
 *Furthermore, performance on actual machines within industry may differ from that shown using the test data-set.
 
-**## Enhancements**
+**Enhancements**
 
 *Connect to real-time sensors.
 
