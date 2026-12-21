@@ -224,13 +224,7 @@ This project helped us understand data preprocessing, model training, model eval
 
 ![Feature Importance](feature_importance.png)
 
-## Authors
 
-* Sabarna S
-* Sania Fathima
-* Shraddha R
-
-Developed as a Machine Learning Capstone Project.
 
 
 
