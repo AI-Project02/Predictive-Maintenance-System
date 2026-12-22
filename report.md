@@ -77,7 +77,7 @@ Three models were trained using class_weight = balanced where applicable to addr
 | Decision Threshold | Precision | Recall | F1-Score | Selection Rationale |
 | :---: | ---: | ---: | ---: | :--- |
 | 0.10 | 0.365 | 0.852 | 0.511 | Too many false alarms for maintenance staff. |
-| 0.20 (Chosen) | 0.533 | 0.741 | 0.620 | Meets ≥ 75% recall target while keeping precision above 50%. |
+| 0.20 (Chosen) | 0.533 | 0.741 | 0.620 | Closest to the ≥ 75% recall target on validation (74.1%; 77.9% on test) while keeping precision above 50%. |
 | 0.30 | 0.688 | 0.611 | 0.647 | Misses nearly 40% of breakdowns. |
 | 0.50 (Default) | 0.852 | 0.426 | 0.568 | Unacceptable breakdown cost (misses 57% of failures). |
 
@@ -94,11 +94,15 @@ Three models were trained using class_weight = balanced where applicable to addr
 
 ---
 
-## 6. Explainability & Responsible AI
-* Global Explainability: Gini feature importance from the Random Forest classifier confirms that Rotational Speed (31.0%), Torque (29.3%), and Tool Wear (20.0%) account for over 80% of predictive power, aligning with mechanical engineering failure modes.
-* Local Explainability (Streamlit MVP): For every individual machine reading entered into the dashboard, the app displays the exact failure probability alongside four transparent deterministic physics indicators (Heat dissipation, Power, Overstrain, and Tool wear) and an interactive Torque-vs-Speed operating zone chart so supervisors understand why an alert triggered.
-* Fairness, Privacy & Ethics: The dataset contains purely synthetic industrial telemetry with zero personally identifiable information (PII). To prevent operational bias across equipment tiers (`L`, `M`, `H`), threshold calibration was verified to ensure `L`-type machines—which carry tighter overstrain tolerances—receive timely alerts.
-* Human-in-the-Loop Safeguard: The application explicitly surfaces a disclaimer noting that predictions are probabilistic estimates to assist, not replace, certified maintenance technicians.
+## 6. Explainability and Responsible AI
+* **Global Explainability:** Gini feature importance from the Random Forest classifier confirms that Rotational Speed (31.0%), Torque (29.3%), and Tool Wear (20.0%) account for over 80% of predictive power, aligning with mechanical engineering failure modes.
+  
+* **Local Explainability (Streamlit MVP):** For every individual machine reading entered into the dashboard, the app displays the exact failure probability alongside four transparent deterministic physics indicators (Heat dissipation, Power, Overstrain, and Tool wear) and an interactive Torque-vs-Speed operating zone chart so supervisors understand why an alert triggered.
+  
+* **Fairness, Privacy & Ethics:** The dataset contains purely synthetic industrial telemetry with zero personally identifiable information (PII). To prevent operational bias across equipment tiers (L, M, H), threshold calibration was verified to ensure L - type machines—which carry tighter overstrain tolerances—receive timely alerts.
+
+  
+* **Human-in-the-Loop Safeguard:** The application explicitly surfaces a disclaimer noting that predictions are probabilistic estimates to assist, not replace, certified maintenance technicians.
 
 ---
 
