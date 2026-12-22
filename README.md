@@ -101,7 +101,6 @@ The model was able to achieve the following scores:
 | | Predicted Normal | Predicted Failure |
 |---|---:|---:|
 | Actual Normal | 1891 | 41 |
-
 | Actual Failure | 15 | 53 |
 
 The Random Forest classifier identifies 53 of the 68 machine failures in the test dataset.
