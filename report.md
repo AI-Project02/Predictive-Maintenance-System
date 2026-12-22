@@ -11,20 +11,20 @@
 ## 2. Business Impact Quantification
 To evaluate financial viability beyond technical metrics, model performance on the unseen test set (2,000 operational cycles; 68 actual failures) was translated into operational costs.
 
-### Cost & Time Assumptions
+### Cost and Time Assumptions
 * **Unplanned Machine Breakdown (False Negative):** USD 5,000 per incident (approx. 6.0 hours of lost production and emergency repair).
 * **Planned Preventive Inspection (True Positive or False Positive):** USD 200 per inspection (approx. 0.5 hours of scheduled checkup).
 
-### Financial & Downtime Comparison (Hold-Out Test Set)
+### Financial and Downtime Comparison (Hold-Out Test Set)
 
-| Maintenance Strategy | Breakdown & Inspection Math | Total Cost (USD) | Downtime Lost |
+| Maintenance Strategy | Breakdown and Inspection Math | Total Cost (USD) | Downtime Lost |
 | :--- | :--- | ---: | ---: |
 | Reactive Baseline (Dummy / No Model) | 68 missed failures × $5,000 | $340,000 | 408.0 hours |
 | Default ML Threshold (0.50) | (39 missed × $5,000) + (32 checkups × $200) | $201,400 | 250.0 hours |
-| **Recommended Model (Threshold 0.20)** | (15 missed × $5,000) + (94 checkups × $200) | $93,800 | 137.0 hours |
-| **Net Business Impact (vs. Baseline)** | $340,000 − $93,800 | **+$246,200 saved (72.4%)** | **271.0 hours saved** |
+| Recommended Model (Threshold 0.20) | (15 missed × $5,000) + (94 checkups × $200) | $93,800 | 137.0 hours |
+| Net Business Impact (vs. Baseline) | $340,000 − $93,800 | +$246,200 saved (72.4%)** | **271.0 hours saved |
 
-* **Cost of a Wrong Call:** A False Positive (41 cases) costs $200 in unnecessary inspection time, whereas a False Negative (15 cases) costs $5,000—a 25:1 cost asymmetry that directly justifies lowering the alert threshold from `0.50` to `0.20`.
+* **Cost of a Wrong Call:** A False Positive (41 cases) costs $200 in unnecessary inspection time, whereas a False Negative (15 cases) costs $5,000—a 25:1 cost asymmetry that directly justifies lowering the alert threshold from 0.50 to 0.20.
 
 ---
 
