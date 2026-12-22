@@ -1,10 +1,10 @@
 # Predictive Maintenance System — Technical and Business Report
 
 ## 1. Executive Summary & Business Recommendation
-* Target User: Factory Maintenance Supervisors
-* Core Decision: Whether to schedule a preventive machine inspection prior to an unplanned breakdown.
-* KPI & Target: Detect at least 75% of all machine failures (Recall ≥ 0.75), compared to 0% under a reactive baseline while minimizing unnecessary maintenance inspections.
-* Recommendation: Deploy the Random Forest Classifier with a calibrated 0.20 decision threshold alongside physics-based operating rules in the live Streamlit dashboard. On the 2,000-cycle hold-out test set, this system catches 77.94% of failures (53 of 68), cutting estimated downtime by 318 hours and saving USD 246,200 (72.4%) compared to reactive maintenance.
+* **Target User:** Factory Maintenance Supervisors
+* **Core Decision:** Whether to schedule a preventive machine inspection prior to an unplanned breakdown.
+* **KPI and Target:** Detect at least 75% of all machine failures (Recall ≥ 0.75), compared to 0% under a reactive baseline while minimizing unnecessary maintenance inspections.
+* **Recommendation:** Deploy the Random Forest Classifier with a calibrated 0.20 decision threshold alongside physics-based operating rules in the live Streamlit dashboard. On the 2,000-cycle hold-out test set, this system catches 77.94% of failures (53 of 68), cutting estimated downtime by 318 hours and saving USD 246,200 **(72.4%)** compared to reactive maintenance.
 
 ---
 
