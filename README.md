@@ -224,6 +224,11 @@ This project helped us understand data preprocessing, model training, model eval
 
 ![Feature Importance](feature_importance.png)
 
+## Predictive Maintenance Dashboard Application
+
+https://predictive-maintenance-system-hnudjbbbjt2ueihcsfyqmj.streamlit.app/
+
+
 
 
 
