@@ -30,15 +30,15 @@ To evaluate financial viability beyond technical metrics, model performance on t
 
 
 ## 3. Data Sourcing, Quality & Exploratory Data Analysis (EDA)
-* Source & License: [AI4I 2020 Predictive Maintenance Dataset](https://uci.edu) via the UCI Machine Learning Repository, licensed under CC BY 4.0.
-* Dataset Dimensions & Integrity: 10,000 rows and 12 columns. Data quality checks confirmed 0 missing values and 0 duplicate rows.
-* Class Imbalance: Only 339 records (3.39%) represent machine failures (`Machine failure = 1`), while 9,661 records (96.61%) represent normal operation (`0`). Because accuracy is misleading on imbalanced data, Average Precision (PR-AUC) and Recall were selected as primary evaluation metrics.
-* Target Leakage Prevention: Five failure sub-type columns (`TWF` Tool Wear Failure, `HDF` Heat Dissipation Failure, `PWF` Power Failure, `OSF` Overstrain Failure, and `RNF` Random Failure) were strictly excluded from model inputs because they directly encode post-failure diagnostics.
+* **Source and License:** [AI4I 2020 Predictive Maintenance Dataset](https://uci.edu) via the UCI Machine Learning Repository, licensed under CC BY 4.0.
+* **Dataset Dimensions & Integrity:** 10,000 rows and 12 columns. Data quality checks confirmed 0 missing values and 0 duplicate rows.
+* **Class Imbalance:** Only 339 records (3.39%) represent machine failures (Machine failure = 1), while 9,661 records (96.61%) represent normal operation (0). Because accuracy is misleading on imbalanced data, Average Precision (PR-AUC) and Recall were selected as primary evaluation metrics.
+* **Target Leakage Prevention:** Five failure sub-type columns (TWF-Tool Wear Failure, HDF-Heat Dissipation Failure, PWF- Power Failure, OSF- Overstrain Failure, and RNF- Random Failure) were strictly excluded from model inputs because they directly encode post-failure diagnostics.
 
 ### Key EDA Insights
-1. Torque & Rotational Speed: Failed cycles cluster at extreme torque values (above 50 Nm) and either very low or very high rotational speeds, reflecting mechanical overstrain and power overload limits.
-2. Tool Wear: Failure frequency rises sharply once tool wear exceeds 200 minutes, particularly on `L` (Low quality) machine variants.
-3. Temperature Differential: When `Process temperature` and `Air temperature` converge (difference < 8.6 K), heat dissipation failures spike.
+1. **Torque and Rotational Speed:** Failed cycles cluster at extreme torque values (above 50 Nm) and either very low or very high rotational speeds, reflecting mechanical overstrain and power overload limits.
+2. **Tool Wear:** Failure frequency rises sharply once tool wear exceeds 200 minutes, particularly on L- (Low quality) machine variants.
+3. **Temperature Differential:** When Process temperature and Air temperature converge (difference < 8.6 K), heat dissipation failures spike.
 
 ---
 
