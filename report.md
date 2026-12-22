@@ -48,7 +48,7 @@ To prevent data leakage, all transformations were encapsulated inside a scikit-l
 
 1. **Selected Raw Features (6):**
    * **Categorical:** Type (L, M, H product quality variants) encoded via OneHotEncoder(handle_unknown='ignore').
-   * **Numerical:** Air temperature [K], Process temperature [K], Rotational speed [rpm],`Torque [Nm], Tool wear [min] scaled via StandardScaler().
+   * **Numerical:** Air temperature [K], Process temperature [K], Rotational speed [rpm], Torque [Nm], Tool wear [min] scaled via StandardScaler().
 2. **Domain Physics Checks (Integrated in MVP Dashboard):**
    * Heat Dissipation (ΔT): Process Temperature - Air Temperature (flags risk below 8.6 K).
    * Mechanical Power (P): Torque × (Rotational Speed × 2π / 60) (flags power overload outside 3,500 W – 9,000 W).
@@ -56,20 +56,21 @@ To prevent data leakage, all transformations were encapsulated inside a scikit-l
 
 ---
 
-## 5. Modelling, Validation Strategy & Evaluation Rigour
+## 5. Modelling and Validation Strategy 
 
 ### Splitting Strategy (Leakage-Free)
-1. Stratified Train/Test Split: The 10,000 records were split 80% Train (8,000 rows) and 20% Hold-Out Test (2,000 rows) using `stratify=y` and `random_state=42` to preserve the 3.39% failure rate.
+1. **Stratified Train/Test Split:** The 10,000 records were split 80% Train (8,000 rows) and 20% Hold-Out Test (2,000 rows) using stratify=y and random_state=42 to preserve the 3.39% failure rate.
+  
 2. Validation Split for Threshold Tuning: The training set was further divided into 80% Sub-Train (6,400 rows) and 20% Validation (1,600 rows) to select the optimal classification threshold without touching the hold-out test set.
 
 ### Model Comparison (Same Split)
-Three models were trained using `class_weight='balanced'` where applicable to address class imbalance:
+Three models were trained using class_weight = balanced where applicable to address class imbalance:
 
 | Model | Role | Average Precision (PR-AUC) | Notes |
 | :--- | :--- | ---: | :--- |
-| Dummy Classifier (`most_frequent`) | Naive Baseline | 0.034 | Predicts all machines normal; 0% failure recall. |
-| Logistic Regression (`max_iter=1000`) | Linear Baseline | 0.382 | Captures linear trends but struggles with non-linear power/torque boundaries. |
-| **Random Forest (`n_estimators=200`)** | **Selected Model** | **0.772** | Best PR-AUC; captures non-linear interactions between speed, torque, and wear. |
+| Dummy Classifier (most_frequent) | Naive Baseline | 0.034 | Predicts all machines normal; 0% failure recall. |
+| Logistic Regression (max_iter=1000) | Linear Baseline | 0.382 | Captures linear trends but struggles with non-linear power/torque boundaries. |
+| **Random Forest (n_estimators=200)** | **Selected Model** | **0.772** | Best PR-AUC; captures non-linear interactions between speed, torque, and wear. |
 
 ### Threshold Optimization (Validation Set)
 
