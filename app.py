@@ -94,9 +94,7 @@ def rule_checks(r):
 
 
 
-for key, default in zip(FIELDS, SCENARIOS["🟢 Healthy run"]):
-    # re-assigning keeps the values when switching pages
-    st.session_state[key] = st.session_state.get(key, default)
+
 
 
 def load_scenario(name):
