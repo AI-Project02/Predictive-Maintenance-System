@@ -148,8 +148,8 @@ Requirements To operate the above, you will need the following.
 
 Install the required Python libraries using:
 
-```python
-!pip install pandas numpy matplotlib seaborn scikit-learn joblib
+```bash
+pip install -r requirements.txt
 ```
 
 ## How to Run the Project
@@ -161,6 +161,7 @@ Install the required Python libraries using:
 5. Train the machine learning model.
 6. Evaluate the model performance.
 7. Load the persisted model and supply some machine data to make a prediction.
+8. Open the deployed web application to test predictions interactively.
 
 ## GitHub Repository
 
