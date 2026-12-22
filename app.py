@@ -19,8 +19,9 @@ st.markdown("""
     background-color: #0b1220;
     color: white;
 }
-[data-testid="stSidebar"] {
-    background-color: #111c30;
+section[data-testid="stSidebar"] * {
+    color: #f8fafc !important;
+}
 }
 .kpi {
     background: #17243a;
