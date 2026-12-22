@@ -9,7 +9,7 @@
 ---
 
 ## 2. Business Impact Quantification
-To evaluate financial viability beyond technical metrics, model performance on the unseen test set (2,000 operational cycles; 68 actual failures) was translated into operational costs.
+To evaluate financial viability beyond technical metrics, model performance on the unseen test set (2,000 operational cycles; 68 actual failures) was replaced.
 
 ### Cost and Time Assumptions
 * **Unplanned Machine Breakdown (False Negative):** USD 5,000 per incident (approx. 6.0 hours of lost production and emergency repair).
