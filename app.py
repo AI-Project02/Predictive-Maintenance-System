@@ -37,7 +37,8 @@ h1,h2,h3,label,p {color:#e8eef7;}
         background:linear-gradient(140deg,#12406b,#0f6b6b);}
 .brand span {display:block; font-size:42px;}
 .brand b {display:block; font-size:21px;}
-.brand small {color:#c5e8e4;}
+.brand b, .brand span {color:#ffffff !important;}
+.brand small {color:#c5e8e4 !important;}
 [data-testid="stSidebar"] [role="radiogroup"] {gap:10px;}
 [data-testid="stSidebar"] [role="radiogroup"] label {width:100%; padding:12px 14px;
         border-radius:12px; background:#17263f; border:1px solid #263b59;}
@@ -72,7 +73,8 @@ def style_chart(fig, height):
     fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)",
                       plot_bgcolor="rgba(0,0,0,0)", font_color="#e8eef7",
                       margin=dict(l=30, r=30, t=50, b=30))
-    st.plotly_chart(fig, use_container_width=True, theme=None)
+    st.plotly_chart(fig, use_container_width=True, theme=None,
+                    config={"displayModeBar": False})
 
 
 def rule_checks(r):
@@ -162,12 +164,12 @@ with st.sidebar:
     status_box = st.empty()  # filled after any new prediction
 
 if page.endswith("Dashboard"):
-    st.markdown('<div class="hero"><h1>Machine Health Checking</h1>'
+    st.markdown('<div class="hero"><h1>Machine Health Control Room</h1>'
                 'Enter sensor readings to estimate failure risk.</div>',
                 unsafe_allow_html=True)
     kpis = st.empty()  # filled last, so the count includes this run
 
-    st.write("**Enter the values**, then press Analyze Machine.")
+    st.write("**Try a demo scenario**, then press Analyze Machine.")
     for column, name in zip(st.columns(len(SCENARIOS)), SCENARIOS):
         column.button(name, on_click=load_scenario, args=(name,), use_container_width=True)
 
@@ -225,10 +227,13 @@ if page.endswith("Dashboard"):
                            {"range": [0, threshold * 100], "color": "#123c46"},
                            {"range": [threshold * 100, 100], "color": "#4c1d24"}]})), 320)
         with right:
-            if failing:
-                st.error("⚠️ Potential Machine Failure. Inspect before further use.")
-            else:
-                st.success("✅ Normal Machine. Continue routine monitoring.")
+            tone, message = (
+                ("255,93,108", "⚠️ Potential Machine Failure. Inspect before further use.")
+                if failing else
+                ("16,185,129", "✅ Normal Machine. Continue routine monitoring."))
+            st.markdown(f'<div style="background:rgba({tone},0.15);border:1px solid rgb({tone});'
+                        f'border-radius:10px;padding:16px;color:#ffffff;font-weight:600">'
+                        f'{message}</div>', unsafe_allow_html=True)
             st.caption("This is a model estimate, not a guarantee of machine condition.")
 
         st.subheader("Condition checks")
@@ -257,7 +262,7 @@ else:
             st.session_state.latest = None
             st.rerun()
     else:
-        st.info("No predictions yet. Run one from the Dashboard.")
+        st.write("No predictions yet. Run one from the Dashboard.")
 
 last = st.session_state.latest
 if last is None:
