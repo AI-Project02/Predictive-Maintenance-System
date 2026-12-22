@@ -93,8 +93,17 @@ def rule_checks(r):
     ]
 
 
-
-
+FIELDS = ("machine_type", "air", "process", "speed", "torque", "wear")
+SCENARIOS = {
+    "🟢 Healthy run": ("L", 300.0, 310.0, 1500, 40.0, 100),
+    "🔥 Overheating": ("L", 302.0, 309.5, 1320, 50.0, 90),
+    "⚡ Power overload": ("M", 300.0, 310.0, 2700, 45.0, 100),
+    "🏋️ Overstrain": ("L", 298.0, 309.0, 1350, 62.0, 200),
+    "🪛 Worn tool": ("H", 299.0, 310.0, 1500, 40.0, 220),
+}
+for key, default in zip(FIELDS, SCENARIOS["🟢 Healthy run"]):
+    # re-assigning keeps the values when switching pages
+    st.session_state[key] = st.session_state.get(key, default)
 
 
 def load_scenario(name):
