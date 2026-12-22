@@ -1,130 +1,30 @@
-
-import streamlit as st
-import pandas as pd
-import joblib
-import plotly.graph_objects as go
+import math
+import os
 from datetime import datetime
 
-# --------------------------------------------------
-# PAGE CONFIGURATION
-# --------------------------------------------------
+import joblib
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+import streamlit.components.v1 as components
 
-st.set_page_config(
-    page_title="Predictive Maintenance AI",
-    page_icon="⚙️",
-    layout="wide"
-)
-
-# --------------------------------------------------
-# CUSTOM CSS
-# --------------------------------------------------
+st.set_page_config(page_title="Predictive Maintenance AI", page_icon="⚙️", layout="wide")
 
 st.markdown("""
 <style>
-
-/* Main background */
-.stApp {
-    background: #0b1220;
-    color: #f8fafc;
-}
-
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background-color: #111c30 !important;
-}
-
-section[data-testid="stSidebar"] * {
-    color: #f8fafc !important;
-}
-
-/* Main headings */
-h1, h2, h3 {
-    color: #f8fafc !important;
-}
-
-/* KPI cards */
-.kpi {
-    background: linear-gradient(135deg, #17243a, #1e3352);
-    padding: 22px;
-    border-radius: 15px;
-    border: 1px solid #304968;
-    min-height: 125px;
-}
-
-.kpi-label {
-    color: #a9bad0;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 1px;
-}
-
-.kpi-value {
-    color: #60a5fa;
-    font-size: 27px;
-    font-weight: 700;
-    margin-top: 12px;
-}
-
-/* Section cards */
-.section-card {
-    background: #142238;
-    padding: 22px;
-    border-radius: 15px;
-    border: 1px solid #263b59;
-    margin-bottom: 15px;
-}
-
-/* Buttons */
-.stButton > button {
-    background: linear-gradient(90deg, #2563eb, #3b82f6);
-    color: white !important;
-    border: none;
-    border-radius: 10px;
-    padding: 12px 25px;
-    font-weight: 700;
-    min-height: 45px;
-    width: 100%;
-}
-
-.stButton > button:hover {
-    background: #1d4ed8;
-    border: 1px solid #60a5fa;
-}
-
-/* Input labels */
-label, .stMarkdown p {
-    color: #dbeafe;
-}
-
-/* Input fields */
-div[data-baseweb="select"] > div,
-div[data-baseweb="input"] > div {
-    background-color: #17243a;
-    border-color: #38516f;
-}
-
-/* Divider */
-hr {
-    border-color: #263b59;
-}
-
-/* Sidebar navigation */
-section[data-testid="stSidebar"] [role="radiogroup"] {
-    gap: 12px;
-}
-
-/* Hide Streamlit footer */
-footer {
-    visibility: hidden;
-}
-
+.stApp {background: radial-gradient(circle at top right, #16324f 0%, #0b1220 45%); color:#e8eef7;}
+[data-testid="stSidebar"] {background:#0e192b;}
+h1,h2,h3,label,p {color:#e8eef7;}
+.hero {padding:22px 26px; border-radius:16px; margin-bottom:16px;
+       background:linear-gradient(110deg,#12406b,#0f6b6b);}
+.hero h1 {margin:0; padding:0; font-size:30px;}
+.card {background:#14233a; border:1px solid #263b59; border-top:3px solid var(--c);
+       border-radius:12px; padding:14px 18px; margin-bottom:10px;}
+.card small {color:#9caec7;}
+.card div {font-size:26px; font-weight:700; color:var(--c);}
 </style>
 """, unsafe_allow_html=True)
 
-
-# --------------------------------------------------
-# LOAD TRAINED MODEL
-# --------------------------------------------------
 
 @st.cache_resource
 def load_model():
@@ -133,369 +33,221 @@ def load_model():
 
 
 model, threshold = load_model()
+st.session_state.setdefault("history", [])
+st.session_state.setdefault("latest", None)
 
 
-# --------------------------------------------------
-# SESSION STATE
-# --------------------------------------------------
+def card(column, label, value, color="#60a5fa"):
+    column.markdown(
+        f'<div class="card" style="--c:{color}"><small>{label}</small><div>{value}</div></div>',
+        unsafe_allow_html=True)
 
-if "history" not in st.session_state:
-    st.session_state.history = []
 
-if "latest" not in st.session_state:
+def style_chart(fig, height):
+    fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)",
+                      plot_bgcolor="rgba(0,0,0,0)", font_color="#e8eef7",
+                      margin=dict(l=30, r=30, t=50, b=30))
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def rule_checks(r):
+    """Failure conditions as described for the AI4I 2020 dataset."""
+    power = r["torque"] * r["speed"] * 2 * math.pi / 60
+    diff = r["process"] - r["air"]
+    strain = r["wear"] * r["torque"]
+    limit = {"L": 11000, "M": 12000, "H": 13000}[r["type"]]
+    return [
+        ("Heat dissipation", diff < 8.6 and r["speed"] < 1380,
+         f"{diff:.1f} K difference", "Check cooling and airflow"),
+        ("Power", power < 3500 or power > 9000,
+         f"{power:,.0f} W", "Adjust speed or load"),
+        ("Overstrain", strain > limit,
+         f"{strain:,.0f} of {limit:,} Nm·min", "Reduce torque or change tool"),
+        ("Tool wear", r["wear"] >= 200,
+         f"{r['wear']} min", "Plan a tool replacement"),
+    ]
+
+
+FIELDS = ("machine_type", "air", "process", "speed", "torque", "wear")
+SCENARIOS = {
+    "🟢 Healthy run": ("L", 300.0, 310.0, 1500, 40.0, 100),
+    "🔥 Overheating": ("L", 302.0, 309.5, 1320, 50.0, 90),
+    "⚡ Power overload": ("M", 300.0, 310.0, 2700, 45.0, 100),
+    "🏋️ Overstrain": ("L", 298.0, 309.0, 1350, 62.0, 200),
+    "🪛 Worn tool": ("H", 299.0, 310.0, 1500, 40.0, 220),
+}
+for key, default in zip(FIELDS, SCENARIOS["🟢 Healthy run"]):
+    # re-assigning keeps the values when switching pages
+    st.session_state[key] = st.session_state.get(key, default)
+
+
+def load_scenario(name):
+    for key, value in zip(FIELDS, SCENARIOS[name]):
+        st.session_state[key] = value
     st.session_state.latest = None
 
 
-# --------------------------------------------------
-# SIDEBAR
-# --------------------------------------------------
-
-st.sidebar.markdown(
-    """
-    <h2 style="color:#60a5fa !important;">
-    ⚙️ Predictive AI
-    </h2>
-    <p style="color:#9caec7 !important;">
-    Industrial Machine Monitoring
-    </p>
-    <hr>
-    """,
-    unsafe_allow_html=True
-)
-
-page = st.sidebar.radio(
-    "NAVIGATION",
-    ["Dashboard", "Prediction History"]
-)
-
-st.sidebar.divider()
-
-st.sidebar.caption("AI-POWERED MACHINE MONITORING")
-st.sidebar.caption("Model: Random Forest")
+def machine_view(r):
+    """Animated machine diagram. Parts turn red when their rule check fails."""
+    heat, power, strain, tool = ["#ff5d6c" if c[1] else "#2ee6c5" for c in rule_checks(r)]
+    spin = f"{1500 / r['speed']:.2f}s" if r["speed"] else "0s"
+    fins = "".join(f'<rect x="{92 + i * 24}" y="66" width="10" height="34" rx="4" fill="{heat}"/>'
+                   for i in range(6))
+    spokes = "".join(f'<rect x="-6" y="-46" width="12" height="46" rx="6" transform="rotate({a})"/>'
+                     for a in range(0, 360, 60))
+    components.html(f"""
+<style>body{{margin:0;font:14px sans-serif}}
+.spin{{animation:s {spin} linear infinite}} @keyframes s{{to{{transform:rotate(360deg)}}}}
+@media (prefers-reduced-motion:reduce){{.spin{{animation:none}}}}
+text{{fill:#e8eef7;text-anchor:middle}}</style>
+<svg viewBox="0 0 640 260" width="100%" style="background:#101d31;border-radius:16px">
+{fins}
+<rect x="70" y="96" width="180" height="100" rx="18" fill="#1d3150" stroke="{power}" stroke-width="5"/>
+<rect x="250" y="135" width="190" height="22" fill="{strain}"/>
+<g transform="translate(340 146)"><g class="spin" fill="#8fb4e8">{spokes}<circle r="17"/></g></g>
+<path d="M440 118h50v58h-50z" fill="#1d3150" stroke="#8fb4e8" stroke-width="3"/>
+<path d="M490 130l80 16-80 16z" fill="{tool}"/>
+<rect x="55" y="196" width="465" height="12" rx="6" fill="#2b4466"/>
+<text x="160" y="45">Cooling</text><text x="160" y="151">Motor power</text>
+<text x="340" y="232">Shaft load · {r['speed']} rpm</text><text x="535" y="108">Tool</text>
+</svg>""", height=280)
 
 
-# --------------------------------------------------
-# DASHBOARD PAGE
-# --------------------------------------------------
+def zone_map(r):
+    """Speed against torque, with the safe power band from the rule checks."""
+    speeds = list(range(1000, 3001, 50))
+    curve = lambda watts: [watts * 60 / (2 * math.pi * n) for n in speeds]
+    fig = go.Figure()
+    fig.add_scatter(x=speeds, y=curve(3500), name="Minimum power",
+                    line=dict(color="#fbbf24", dash="dash"))
+    fig.add_scatter(x=speeds, y=curve(9000), name="Maximum power", fill="tonexty",
+                    fillcolor="rgba(46,230,197,0.15)", line_color="#ff5d6c")
+    fig.add_scatter(x=[r["speed"]], y=[r["torque"]], name="Your machine",
+                    mode="markers", marker=dict(size=18, symbol="star", color="white"))
+    fig.update_layout(title="Operating zone: keep the star inside the green band",
+                      xaxis_title="Speed (rpm)", yaxis_title="Torque (Nm)")
+    style_chart(fig, 380)
+
+
+st.sidebar.title("⚙️ Maintenance AI")
+page = st.sidebar.radio("Navigation", ["Dashboard", "Prediction History", "Model Information"])
 
 if page == "Dashboard":
+    st.markdown('<div class="hero"><h1>Machine Health Control Room</h1>'
+                'Enter sensor readings to estimate failure risk.</div>',
+                unsafe_allow_html=True)
+    kpis = st.empty()  # filled last, so the count includes this run
 
-    # Header
-    st.markdown(
-        """
-        <div style="padding: 10px 0 20px 0;">
-            <h1 style="font-size:38px;">
-                ⚙️ Predictive Maintenance AI
-            </h1>
-            <p style="color:#94a3b8 !important; font-size:16px;">
-                Intelligent machine failure prediction and monitoring
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    st.write("**Try a demo scenario**, then press Analyze Machine.")
+    for column, name in zip(st.columns(len(SCENARIOS)), SCENARIOS):
+        column.button(name, on_click=load_scenario, args=(name,), use_container_width=True)
 
-    # KPI CARDS
-    col1, col2, col3, col4 = st.columns(4)
+    with st.form("inputs"):
+        c1, c2, c3 = st.columns(3)
+        machine_type = c1.selectbox("Machine Type", ["L", "M", "H"], key="machine_type")
+        air = c1.number_input("Air Temperature (K)", 250.0, 350.0, key="air")
+        process = c2.number_input("Process Temperature (K)", 250.0, 400.0, key="process")
+        speed = c2.number_input("Rotational Speed (rpm)", 0, 5000, key="speed")
+        torque = c3.number_input("Torque (Nm)", 0.0, 200.0, key="torque")
+        wear = c3.number_input("Tool Wear (minutes)", 0, 500, key="wear")
+        submitted = st.form_submit_button("🔍 Analyze Machine", type="primary")
 
-    cards = [
-        ("AI MODEL", "Random Forest"),
-        ("INPUT FEATURES", "06"),
-        ("DECISION THRESHOLD", f"{threshold * 100:.0f}%"),
-        ("TOTAL PREDICTIONS", str(len(st.session_state.history)))
-    ]
-
-    for col, (label, value) in zip(
-        [col1, col2, col3, col4], cards
-    ):
-        with col:
-            st.markdown(
-                f"""
-                <div class="kpi">
-                    <div class="kpi-label">{label}</div>
-                    <div class="kpi-value">{value}</div>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-
-    st.divider()
-
-    # MACHINE INPUT SECTION
-    st.markdown(
-        """
-        <h2>🔧 Machine Parameters</h2>
-        <p style="color:#94a3b8 !important;">
-        Enter the machine operating parameters to analyse its condition.
-        </p>
-        """,
-        unsafe_allow_html=True
-    )
-
-    col1, col2 = st.columns(2, gap="large")
-
-    with col1:
-
-        st.markdown("### 🌡️ Temperature & Machine Type")
-
-        machine_type = st.selectbox(
-            "Machine Type",
-            ["L", "M", "H"]
-        )
-
-        air = st.number_input(
-            "Air Temperature (K)",
-            min_value=250.0,
-            max_value=350.0,
-            value=300.0
-        )
-
-        process = st.number_input(
-            "Process Temperature (K)",
-            min_value=250.0,
-            max_value=400.0,
-            value=310.0
-        )
-
-    with col2:
-
-        st.markdown("### ⚙️ Operating Conditions")
-
-        speed = st.number_input(
-            "Rotational Speed (rpm)",
-            min_value=0,
-            max_value=5000,
-            value=1500
-        )
-
-        torque = st.number_input(
-            "Torque (Nm)",
-            min_value=0.0,
-            max_value=200.0,
-            value=40.0
-        )
-
-        wear = st.number_input(
-            "Tool Wear (minutes)",
-            min_value=0,
-            max_value=500,
-            value=100
-        )
-
-    st.divider()
-
-    # ANALYZE BUTTON
-    _, button_col, _ = st.columns([1, 2, 1])
-
-    with button_col:
-
-        analyze = st.button(
-            "🔍 ANALYZE MACHINE",
-            type="primary",
-            use_container_width=True
-        )
-
-    if analyze:
-
-        input_data = pd.DataFrame([{
-            "Type": machine_type,
-            "Air temperature": air,
-            "Process temperature": process,
-            "Rotational speed": speed,
-            "Torque": torque,
-            "Tool wear": wear
-        }])
-
-        probability = model.predict_proba(input_data)[0][1]
-
-        prediction = (
-            "Potential Machine Failure"
-            if probability >= threshold
-            else "Normal Machine"
-        )
-
+    if submitted:
+        X = pd.DataFrame([{
+            "Type": machine_type, "Air temperature": air,
+            "Process temperature": process, "Rotational speed": speed,
+            "Torque": torque, "Tool wear": wear}])
+        probability = float(model.predict_proba(X)[0][1])
+        prediction = ("Potential Machine Failure" if probability >= threshold
+                      else "Normal Machine")
         st.session_state.latest = {
-            "probability": probability,
-            "prediction": prediction
-        }
-
+            "probability": probability, "prediction": prediction,
+            "type": machine_type, "air": air, "process": process,
+            "speed": speed, "torque": torque, "wear": wear}
         st.session_state.history.append({
             "Time": datetime.now().strftime("%d-%m-%Y %H:%M:%S"),
             "Machine Type": machine_type,
             "Failure Probability (%)": round(probability * 100, 2),
-            "Prediction": prediction
-        })
+            "Prediction": prediction})
 
-    # --------------------------------------------------
-    # PREDICTION RESULT
-    # --------------------------------------------------
+    with kpis.container():
+        history = st.session_state.history
+        alerts = sum(h["Prediction"] != "Normal Machine" for h in history)
+        c1, c2, c3, c4 = st.columns(4)
+        card(c1, "Model", "Random Forest")
+        card(c2, "Alert threshold", f"{threshold:.0%}", "#fbbf24")
+        card(c3, "Predictions", len(history), "#2dd4bf")
+        card(c4, "Failure alerts", alerts, "#f87171")
 
-    if st.session_state.latest is not None:
-
-        result = st.session_state.latest
-        probability = result["probability"]
-
-        st.divider()
-
-        st.markdown("## 📊 Machine Analysis Result")
-
-        result_col, gauge_col = st.columns([1, 1.4])
-
-        with result_col:
-
-            st.markdown(
-                """
-                <div class="section-card">
-                    <p style="color:#94a3b8 !important;">
-                    FAILURE PROBABILITY
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-
-            st.metric(
-                "Estimated Failure Probability",
-                f"{probability * 100:.2f}%"
-            )
-
-            if result["prediction"] == "Potential Machine Failure":
-
-                st.error("⚠️ Potential Machine Failure")
-
-                st.warning(
-                    "The model has identified an elevated failure risk. "
-                    "Inspect the machine and follow your maintenance procedure."
-                )
-
+    r = st.session_state.latest
+    if r:
+        p = r["probability"]
+        failing = p >= threshold
+        color = "#f87171" if failing else "#2dd4bf"
+        st.subheader("🏭 Live machine view")
+        machine_view(r)
+        left, right = st.columns([3, 2])
+        with left:
+            style_chart(go.Figure(go.Indicator(
+                mode="gauge+number", value=p * 100,
+                number={"suffix": "%"}, title={"text": "Failure probability"},
+                gauge={"axis": {"range": [0, 100]}, "bar": {"color": color},
+                       "steps": [
+                           {"range": [0, threshold * 100], "color": "#123c46"},
+                           {"range": [threshold * 100, 100], "color": "#4c1d24"}]})), 320)
+        with right:
+            if failing:
+                st.error("⚠️ Potential Machine Failure. Inspect before further use.")
             else:
+                st.success("✅ Normal Machine. Continue routine monitoring.")
+            st.caption("This is a model estimate, not a guarantee of machine condition.")
 
-                st.success("✅ Normal Machine")
-
-                st.info(
-                    "The model has not identified a failure risk above "
-                    "the configured decision threshold."
-                )
-
-            st.caption(
-                "Prediction is a model estimate and not a guarantee "
-                "of actual machine condition."
-            )
-
-        with gauge_col:
-
-            fig = go.Figure(
-                go.Indicator(
-                    mode="gauge+number",
-                    value=probability * 100,
-                    number={"suffix": "%"},
-                    title={
-                        "text": "Machine Failure Probability",
-                        "font": {"color": "white", "size": 18}
-                    },
-                    gauge={
-                        "axis": {
-                            "range": [0, 100],
-                            "tickcolor": "white"
-                        },
-                        "bar": {"color": "#60a5fa"},
-                        "bgcolor": "#17243a",
-                        "bordercolor": "#304968",
-                        "steps": [
-                            {
-                                "range": [0, threshold * 100],
-                                "color": "#164e63"
-                            },
-                            {
-                                "range": [threshold * 100, 100],
-                                "color": "#7f1d1d"
-                            }
-                        ],
-                        "threshold": {
-                            "line": {
-                                "color": "white",
-                                "width": 3
-                            },
-                            "value": threshold * 100
-                        }
-                    }
-                )
-            )
-
-            fig.update_layout(
-                paper_bgcolor="#0b1220",
-                font_color="white",
-                height=320,
-                margin=dict(t=70, b=20, l=30, r=30)
-            )
-
-            st.plotly_chart(
-                fig,
-                use_container_width=True
-            )
-
-
-# --------------------------------------------------
-# PREDICTION HISTORY PAGE
-# --------------------------------------------------
+        st.subheader("Condition checks")
+        st.caption("Fixed rules from the dataset description, separate from the model's score.")
+        for column, (name, hit, reading, action) in zip(st.columns(4), rule_checks(r)):
+            card(column, name, "Warning" if hit else "OK", "#f87171" if hit else "#2dd4bf")
+            column.caption(f"{reading}. {action}." if hit else reading)
+        zone_map(r)
 
 elif page == "Prediction History":
-
     st.title("📋 Prediction History")
-
-    st.markdown(
-        """
-        <p style="color:#94a3b8 !important;">
-        Review and download the machine predictions made during this session.
-        </p>
-        """,
-        unsafe_allow_html=True
-    )
-
     if st.session_state.history:
-
-        history_df = pd.DataFrame(st.session_state.history)
-
-        total = len(history_df)
-        failures = (
-            history_df["Prediction"] == "Potential Machine Failure"
-        ).sum()
-        normal = total - failures
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric("Total Analyses", total)
-        col2.metric("Normal Predictions", normal)
-        col3.metric("Failure Risk Predictions", failures)
-
-        st.divider()
-
-        st.dataframe(
-            history_df,
-            use_container_width=True,
-            hide_index=True
-        )
-
-        csv = history_df.to_csv(index=False).encode("utf-8")
-
-        st.download_button(
-            "⬇️ Download Prediction History",
-            csv,
-            "prediction_history.csv",
-            "text/csv"
-        )
-
-        st.divider()
-
-        if st.button("🗑️ Clear Prediction History"):
-
+        df = pd.DataFrame(st.session_state.history)
+        fig = go.Figure(go.Scatter(y=df["Failure Probability (%)"], mode="lines+markers",
+                                   line_color="#60a5fa"))
+        fig.add_hline(y=threshold * 100, line_dash="dash", line_color="#f87171")
+        fig.update_layout(title="Failure probability by prediction (%)",
+                          yaxis_range=[0, 105])
+        style_chart(fig, 300)
+        st.dataframe(df, use_container_width=True)
+        st.download_button("Download Prediction History",
+                           df.to_csv(index=False).encode("utf-8"),
+                           "prediction_history.csv", "text/csv")
+        if st.button("Clear History"):
             st.session_state.history = []
             st.session_state.latest = None
             st.rerun()
-
     else:
+        st.info("No predictions yet. Run one from the Dashboard.")
 
-        st.info(
-            "No predictions available yet. "
-            "Go to the Dashboard and analyse a machine first."
-        )
+else:
+    st.title("ℹ️ Model Information")
+    st.write("Random Forest Classifier trained on the AI4I 2020 Predictive Maintenance Dataset.")
+    st.write("**Inputs:** machine type, air temperature, process temperature, "
+             "rotational speed, torque and tool wear.")
+
+    for column, (name, score) in zip(st.columns(4), [
+            ("Accuracy", "97.20%"), ("Precision", "56.38%"),
+            ("Recall", "77.94%"), ("F1 Score", "65.43%")]):
+        card(column, name, score)
+
+    st.info("This project uses a benchmark dataset and is not connected to live sensors.")
+
+    for column, title, path in zip(
+            st.columns(2), ["Feature Importance", "Confusion Matrix"],
+            ["feature_importance.png", "confusion_matrix.png"]):
+        column.subheader(title)
+        if os.path.exists(path):
+            column.image(path, use_container_width=True)
+        else:
+            column.warning(f"{path} not found.")
