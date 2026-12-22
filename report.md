@@ -4,7 +4,7 @@
 * **Target User:** Factory Maintenance Supervisors
 * **Core Decision:** Whether to schedule a preventive machine inspection prior to an unplanned breakdown.
 * **KPI and Target:** Detect at least 75% of all machine failures (Recall ≥ 0.75), compared to 0% under a reactive baseline, while minimizing unnecessary maintenance inspections.
-* **Recommendation:** Deploy the Random Forest Classifier with a calibrated 0.20 decision threshold alongside physics-based operating rules in the live Streamlit dashboard. On the 2,000-cycle hold-out test set, this system catches **77.94%** of failures (53 of 68), cutting estimated downtime by 318 hours and saving USD 246,200 **(72.4%)** compared to reactive maintenance.
+* **Recommendation:** Deploy the Random Forest Classifier with a calibrated 0.20 decision threshold alongside physics-based operating rules in the live Streamlit dashboard. On the 2,000-cycle hold-out test set, this system catches **77.94%** of failures (53 of 68), cutting estimated downtime by 271 hours and saving USD 246,200 **(72.4%)** compared to reactive maintenance.
 
 ---
 
@@ -24,7 +24,7 @@ To evaluate financial viability beyond technical metrics, model performance on t
 | Recommended Model (Threshold 0.20) | (15 missed × $5,000) + (94 checkups × $200) | $93,800 | 137.0 hours |
 | Net Business Impact (Baseline) | $340,000 − $93,800 | +$246,200 saved (72.4%) | 271.0 hours saved |
 
-* **Cost of a Wrong Call:** A False Positive (41 cases) costs $200 in unnecessary inspection time, whereas a False Negative (15 cases) costs $5,000—a 25:1 cost asymmetry that directly justifies lowering the alert threshold from 0.50 to 0.20.
+* **Cost Asymmetry Rationale:** A False Positive (41 cases) costs $200 in unnecessary inspection time, whereas a False Negative (15 cases) costs $5,000—a 25:1 cost asymmetry that directly justifies lowering the alert threshold from 0.50 to 0.20.
 
 ---
 
