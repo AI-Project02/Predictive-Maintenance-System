@@ -72,7 +72,7 @@ def style_chart(fig, height):
     fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)",
                       plot_bgcolor="rgba(0,0,0,0)", font_color="#e8eef7",
                       margin=dict(l=30, r=30, t=50, b=30))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True, theme=None)
 
 
 def rule_checks(r):
@@ -93,14 +93,7 @@ def rule_checks(r):
     ]
 
 
-FIELDS = ("machine_type", "air", "process", "speed", "torque", "wear")
-SCENARIOS = {
-    "🟢 Healthy run": ("L", 300.0, 310.0, 1500, 40.0, 100),
-    "🔥 Overheating": ("L", 302.0, 309.5, 1320, 50.0, 90),
-    "⚡ Power overload": ("M", 300.0, 310.0, 2700, 45.0, 100),
-    "🏋️ Overstrain": ("L", 298.0, 309.0, 1350, 62.0, 200),
-    "🪛 Worn tool": ("H", 299.0, 310.0, 1500, 40.0, 220),
-}
+
 for key, default in zip(FIELDS, SCENARIOS["🟢 Healthy run"]):
     # re-assigning keeps the values when switching pages
     st.session_state[key] = st.session_state.get(key, default)
