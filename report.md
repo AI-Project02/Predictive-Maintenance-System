@@ -61,7 +61,7 @@ To prevent data leakage, all transformations were encapsulated inside a scikit-l
 ### Splitting Strategy (Leakage-Free)
 1. **Stratified Train/Test Split:** The 10,000 records were split 80% Train (8,000 rows) and 20% Hold-Out Test (2,000 rows) using stratify=y and random_state=42 to preserve the 3.39% failure rate.
   
-2. Validation Split for Threshold Tuning: The training set was further divided into 80% Sub-Train (6,400 rows) and 20% Validation (1,600 rows) to select the optimal classification threshold without touching the hold-out test set.
+2. **Validation Split for Threshold Tuning:** The training set was further divided into 80% Sub-Train (6,400 rows) and 20% Validation (1,600 rows) to select the optimal classification threshold without touching the hold-out test set.
 
 ### Model Comparison (Same Split)
 Three models were trained using class_weight = balanced where applicable to address class imbalance:
@@ -70,27 +70,27 @@ Three models were trained using class_weight = balanced where applicable to addr
 | :--- | :--- | ---: | :--- |
 | Dummy Classifier (most_frequent) | Naive Baseline | 0.034 | Predicts all machines normal; 0% failure recall. |
 | Logistic Regression (max_iter=1000) | Linear Baseline | 0.382 | Captures linear trends but struggles with non-linear power/torque boundaries. |
-| **Random Forest (n_estimators=200)** | **Selected Model** | **0.772** | Best PR-AUC; captures non-linear interactions between speed, torque, and wear. |
+| Random Forest (n_estimators=200) | Selected Model | 0.772 | Best PR-AUC; captures non-linear interactions between speed, torque, and wear. |
 
 ### Threshold Optimization (Validation Set)
 
 | Decision Threshold | Precision | Recall | F1-Score | Selection Rationale |
 | :---: | ---: | ---: | ---: | :--- |
-| `0.10` | 0.365 | 0.852 | 0.511 | Too many false alarms for maintenance staff. |
-| **`0.20` (Chosen)** | **0.533** | **0.741** | **0.620** | **Meets ≥ 75% recall target while keeping precision above 50%.** |
-| `0.30` | 0.688 | 0.611 | 0.647 | Misses nearly 40% of breakdowns. |
-| `0.50` (Default) | 0.852 | 0.426 | 0.568 | Unacceptable breakdown cost (misses 57% of failures). |
+| 0.10 | 0.365 | 0.852 | 0.511 | Too many false alarms for maintenance staff. |
+| 0.20 (Chosen) | 0.533 | 0.741 | 0.620 | Meets ≥ 75% recall target while keeping precision above 50%. |
+| 0.30 | 0.688 | 0.611 | 0.647 | Misses nearly 40% of breakdowns. |
+| 0.50 (Default) | 0.852 | 0.426 | 0.568 | Unacceptable breakdown cost (misses 57% of failures). |
 
 ### Final Hold-Out Test Set Results (Threshold = 0.20)
-* Accuracy: `97.20%`
-* Precision: `56.38%`
-* Recall: `77.94%`
-* F1-Score: `65.43%`
+* Accuracy: 97.20%
+* Precision: 56.38%
+* Recall: 77.94%
+* F1-Score: 65.43%
 
-| Actual \ Predicted | Predicted Normal (`0`) | Predicted Failure (`1`) |
+| Actual \ Predicted | Predicted Normal (0) | Predicted Failure (1) |
 | :--- | ---: | ---: |
-| Actual Normal (`0`) | 1,891 (True Negative) | 41 (False Positive) |
-| Actual Failure (`1`) | 15 (False Negative) | **53 (True Positive)** |
+| Actual Normal (0) | 1,891 (True Negative) | 41 (False Positive) |
+| Actual Failure (1) | 15 (False Negative) | 53 (True Positive) |
 
 ---
 
