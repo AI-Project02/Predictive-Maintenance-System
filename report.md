@@ -93,13 +93,16 @@ Three models were trained using class_weight='balanced' where applicable to addr
 
 ## 6. Explainability and Responsible AI
 * **Global Explainability:** Gini feature importance from the Random Forest classifier confirms that Rotational Speed (30.99%), Torque (29.28%), and Tool Wear (20.04%) account for 80.31% of total predictive power, aligning with mechanical engineering failure modes.
+  
 * **Local Explainability (Streamlit MVP):** For every individual machine reading entered into the dashboard, the app displays the exact failure probability alongside four transparent deterministic physics indicators (Heat dissipation, Power, Overstrain, and Tool wear) and an interactive Torque-vs-Speed operating zone chart so supervisors understand why an alert triggered.
+ 
 * **Fairness, Privacy & Ethics:** The dataset contains purely synthetic industrial telemetry with zero personally identifiable information (PII). To prevent operational bias across equipment tiers (L, M, H), threshold calibration was verified to ensure L-type machines—which carry tighter overstrain tolerances—receive timely alerts.
+  
 * **Human-in-the-Loop Safeguard:** The application explicitly surfaces a disclaimer noting that predictions are probabilistic estimates to assist, not replace, certified maintenance technicians.
 
 ---
 
-## 7. Week 4 Client Change Request Log
+## 7. Operational Requirement Pivot and Threshold Recalibration
 * **Change Request:** During the Week 4 review, the client shifted the operational priority from default accuracy/F1 optimization to minimizing missed catastrophic breakdowns (requiring Recall ≥ 75%) under a 25:1 breakdown-to-inspection cost ratio, while keeping the model interpretable for floor supervisors.
 * **Impact Sizing:** At the default 0.50 threshold, Recall was only 42.6%, resulting in $201,400 in test-set maintenance costs.
 * **Action & Re-Plan:**
