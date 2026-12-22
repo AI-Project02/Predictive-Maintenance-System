@@ -1,5 +1,4 @@
 import math
-import os
 from datetime import datetime
 
 import joblib
@@ -15,6 +14,18 @@ st.markdown("""
 .stApp {background: radial-gradient(circle at top right, #16324f 0%, #0b1220 45%); color:#e8eef7;}
 [data-testid="stSidebar"] {background:#0e192b;}
 h1,h2,h3,label,p {color:#e8eef7;}
+[data-testid="stHeader"] {background:#0b1220;}
+[data-testid="stHeader"] * {color:#e8eef7;}
+[data-testid="stCaptionContainer"] p {color:#9caec7;}
+.stButton button, .stDownloadButton button, [data-testid="stFormSubmitButton"] button,
+[data-testid="stNumberInput"] input, [data-testid="stNumberInput"] button,
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div,
+[data-baseweb="popover"] ul, [data-baseweb="popover"] li {
+    background-color:#1d3150 !important; color:#e8eef7 !important;}
+.stButton button p, .stDownloadButton button p,
+[data-testid="stFormSubmitButton"] button p {color:#e8eef7 !important;}
+[data-baseweb="select"] svg {fill:#e8eef7;}
+[data-baseweb="popover"] li:hover {background-color:#2b4a73 !important;}
 .hero {padding:22px 26px; border-radius:16px; margin-bottom:16px;
        background:linear-gradient(110deg,#12406b,#0f6b6b);}
 .hero h1 {margin:0; padding:0; font-size:30px;}
@@ -22,6 +33,20 @@ h1,h2,h3,label,p {color:#e8eef7;}
        border-radius:12px; padding:14px 18px; margin-bottom:10px;}
 .card small {color:#9caec7;}
 .card div {font-size:26px; font-weight:700; color:var(--c);}
+.brand {text-align:center; padding:18px 8px; border-radius:16px; margin-bottom:18px;
+        background:linear-gradient(140deg,#12406b,#0f6b6b);}
+.brand span {display:block; font-size:42px;}
+.brand b {display:block; font-size:21px;}
+.brand small {color:#c5e8e4;}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:10px;}
+[data-testid="stSidebar"] [role="radiogroup"] label {width:100%; padding:12px 14px;
+        border-radius:12px; background:#17263f; border:1px solid #263b59;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+        border-color:#2ee6c5; background:#163b4a;}
+.status {margin-top:18px; padding:16px; border-radius:14px; text-align:center;
+         border:2px solid var(--c);}
+.status small {color:#9caec7;}
+.status div {font-size:24px; font-weight:700; color:var(--c);}
 </style>
 """, unsafe_allow_html=True)
 
@@ -129,10 +154,14 @@ def zone_map(r):
     style_chart(fig, 380)
 
 
-st.sidebar.title("⚙️ Maintenance AI")
-page = st.sidebar.radio("Navigation", ["Dashboard", "Prediction History", "Model Information"])
+with st.sidebar:
+    st.markdown('<div class="brand"><span>⚙️</span><b>Maintenance AI</b>'
+                '<small>Machine health monitor</small></div>', unsafe_allow_html=True)
+    page = st.radio("Menu", ["📊  Dashboard", "🕘  Prediction History"],
+                    label_visibility="collapsed")
+    status_box = st.empty()  # filled after any new prediction
 
-if page == "Dashboard":
+if page.endswith("Dashboard"):
     st.markdown('<div class="hero"><h1>Machine Health Control Room</h1>'
                 'Enter sensor readings to estimate failure risk.</div>',
                 unsafe_allow_html=True)
@@ -209,7 +238,7 @@ if page == "Dashboard":
             column.caption(f"{reading}. {action}." if hit else reading)
         zone_map(r)
 
-elif page == "Prediction History":
+else:
     st.title("📋 Prediction History")
     if st.session_state.history:
         df = pd.DataFrame(st.session_state.history)
@@ -230,24 +259,12 @@ elif page == "Prediction History":
     else:
         st.info("No predictions yet. Run one from the Dashboard.")
 
+last = st.session_state.latest
+if last is None:
+    color, state, note = "#60a5fa", "Ready", "No analysis yet"
 else:
-    st.title("ℹ️ Model Information")
-    st.write("Random Forest Classifier trained on the AI4I 2020 Predictive Maintenance Dataset.")
-    st.write("**Inputs:** machine type, air temperature, process temperature, "
-             "rotational speed, torque and tool wear.")
-
-    for column, (name, score) in zip(st.columns(4), [
-            ("Accuracy", "97.20%"), ("Precision", "56.38%"),
-            ("Recall", "77.94%"), ("F1 Score", "65.43%")]):
-        card(column, name, score)
-
-    st.info("This project uses a benchmark dataset and is not connected to live sensors.")
-
-    for column, title, path in zip(
-            st.columns(2), ["Feature Importance", "Confusion Matrix"],
-            ["feature_importance.png", "confusion_matrix.png"]):
-        column.subheader(title)
-        if os.path.exists(path):
-            column.image(path, use_container_width=True)
-        else:
-            column.warning(f"{path} not found.")
+    failing = last["probability"] >= threshold
+    color, state = ("#ff5d6c", "Alert") if failing else ("#2ee6c5", "Normal")
+    note = f"Failure probability {last['probability']:.1%}"
+status_box.markdown(f'<div class="status" style="--c:{color}"><small>Latest machine status</small>'
+                    f'<div>{state}</div><small>{note}</small></div>', unsafe_allow_html=True)
