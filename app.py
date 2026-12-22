@@ -164,12 +164,12 @@ with st.sidebar:
     status_box = st.empty()  # filled after any new prediction
 
 if page.endswith("Dashboard"):
-    st.markdown('<div class="hero"><h1>Machine Health Control Room</h1>'
+    st.markdown('<div class="hero"><h1>Machine Health Checking</h1>'
                 'Enter sensor readings to estimate failure risk.</div>',
                 unsafe_allow_html=True)
     kpis = st.empty()  # filled last, so the count includes this run
 
-    st.write("**Try a demo scenario**, then press Analyze Machine.")
+    st.write("**Enter the Values**, then press Analyze Machine.")
     for column, name in zip(st.columns(len(SCENARIOS)), SCENARIOS):
         column.button(name, on_click=load_scenario, args=(name,), use_container_width=True)
 
