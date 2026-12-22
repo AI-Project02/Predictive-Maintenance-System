@@ -22,7 +22,7 @@ To evaluate financial viability beyond technical metrics, model performance on t
 | Reactive Baseline (Dummy / No Model) | 68 missed failures × $5,000 | $340,000 | 408.0 hours |
 | Default ML Threshold (0.50) | (39 missed × $5,000) + (32 checkups × $200) | $201,400 | 250.0 hours |
 | Recommended Model (Threshold 0.20) | (15 missed × $5,000) + (94 checkups × $200) | $93,800 | 137.0 hours |
-| Net Business Impact (Baseline) | $340,000 − $93,800 | +$246,200 saved (72.4%)** | **271.0 hours saved |
+| Net Business Impact (Baseline) | $340,000 − $93,800 | +$246,200 saved (72.4%) | 271.0 hours saved |
 
 * **Cost of a Wrong Call:** A False Positive (41 cases) costs $200 in unnecessary inspection time, whereas a False Negative (15 cases) costs $5,000—a 25:1 cost asymmetry that directly justifies lowering the alert threshold from 0.50 to 0.20.
 
