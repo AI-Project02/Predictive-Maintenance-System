@@ -30,7 +30,7 @@ To evaluate financial viability beyond technical metrics, model performance on t
 ---
 
 
-## 3. Data Sourcing, Quality & Exploratory Data Analysis (EDA)
+## 3. Data Sourcing, Quality and Exploratory Data Analysis (EDA)
 * **Source and License:** [AI4I 2020 Predictive Maintenance Dataset](https://uci.edu) via the UCI Machine Learning Repository, licensed under CC BY 4.0.
 * **Dataset Dimensions & Integrity:** 10,000 rows and 12 columns. Data quality checks confirmed 0 missing values and 0 duplicate rows.
 * **Class Imbalance:** Only 339 records (3.39%) represent machine failures (Machine failure = 1), while 9,661 records (96.61%) represent normal operation (0). Because accuracy is misleading on imbalanced data, Average Precision (PR-AUC) and Recall were selected as primary evaluation metrics.
@@ -43,8 +43,8 @@ To evaluate financial viability beyond technical metrics, model performance on t
 
 ---
 
-## 4. Feature Engineering & Preprocessing Pipeline
-To prevent data leakage, all transformations were encapsulated inside a `scikit-learn` `Pipeline` and `ColumnTransformer` fitted exclusively on the training partition:
+## 4. Feature Engineering and Preprocessing Pipeline
+To prevent data leakage, all transformations were encapsulated inside a scikit-learn, Pipeline and ColumnTransformer, fitted exclusively on the training partition:
 
 1. Selected Raw Features (6):
    * Categorical: `Type` (`L`, `M`, `H` product quality variants) encoded via `OneHotEncoder(handle_unknown='ignore')`.
