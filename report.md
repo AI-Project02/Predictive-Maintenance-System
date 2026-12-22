@@ -34,7 +34,7 @@ To evaluate financial viability beyond technical metrics, model performance on t
 * **Source and License:** [AI4I 2020 Predictive Maintenance Dataset](https://uci.edu) via the UCI Machine Learning Repository, licensed under CC BY 4.0.
 * **Dataset Dimensions & Integrity:** 10,000 rows and 12 columns. Data quality checks confirmed 0 missing values and 0 duplicate rows.
 * **Class Imbalance:** Only 339 records (3.39%) represent machine failures (Machine failure = 1), while 9,661 records (96.61%) represent normal operation (0). Because accuracy is misleading on imbalanced data, Average Precision (PR-AUC) and Recall were selected as primary evaluation metrics.
-* **Target Leakage Prevention:** Five failure sub-type columns (TWF-Tool Wear Failure, HDF-Heat Dissipation Failure, PWF- Power Failure, OSF- Overstrain Failure, and RNF- Random Failure) were strictly excluded from model inputs because they directly encode post-failure diagnostics.
+* **Target Leakage Prevention:** Five failure sub-type columns (TWF - Tool Wear Failure, HDF - Heat Dissipation Failure, PWF - Power Failure, OSF - Overstrain Failure, and RNF - Random Failure) were strictly excluded from model inputs because they directly encode post-failure diagnostics.
 
 ### Key EDA Insights
 1. **Torque and Rotational Speed:** Failed cycles cluster at extreme torque values (above 50 Nm) and either very low or very high rotational speeds, reflecting mechanical overstrain and power overload limits.
@@ -46,13 +46,13 @@ To evaluate financial viability beyond technical metrics, model performance on t
 ## 4. Feature Engineering and Preprocessing Pipeline
 To prevent data leakage, all transformations were encapsulated inside a scikit-learn, Pipeline and ColumnTransformer, fitted exclusively on the training partition:
 
-1. Selected Raw Features (6):
-   * Categorical: `Type` (`L`, `M`, `H` product quality variants) encoded via `OneHotEncoder(handle_unknown='ignore')`.
-   * Numerical: `Air temperature [K]`, `Process temperature [K]`, `Rotational speed [rpm]`, `Torque [Nm]`, `Tool wear [min]` scaled via `StandardScaler()`.
-2. Domain Physics Checks (Integrated in MVP Dashboard):
-   * Heat Dissipation (ΔT): `Process Temperature - Air Temperature` (flags risk below 8.6 K).
-   * Mechanical Power (P): `Torque × (Rotational Speed × 2π / 60)` (flags power overload outside 3,500 W – 9,000 W).
-   * Overstrain (OS): `Torque × Tool Wear` (flags risk above 11,000–13,000 Nm·min depending on machine `Type`).
+1. **Selected Raw Features (6):**
+   * **Categorical:** Type (L, M, H product quality variants) encoded via OneHotEncoder(handle_unknown='ignore').
+   * **Numerical:** Air temperature [K], Process temperature [K], Rotational speed [rpm],`Torque [Nm], Tool wear [min] scaled via StandardScaler().
+2. **Domain Physics Checks (Integrated in MVP Dashboard):**
+   * Heat Dissipation (ΔT): Process Temperature - Air Temperature (flags risk below 8.6 K).
+   * Mechanical Power (P): Torque × (Rotational Speed × 2π / 60) (flags power overload outside 3,500 W – 9,000 W).
+   * Overstrain (OS): Torque × Tool Wear (flags risk above 11,000–13,000 Nm·min depending on machine Type).
 
 ---
 
